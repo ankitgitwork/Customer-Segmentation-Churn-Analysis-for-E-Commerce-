@@ -5,17 +5,25 @@ Validates that RFM segment differences are statistically meaningful (not noise):
 """
 
 import os
+import sqlite3
 import pandas as pd
 from scipy import stats
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
+DB_PATH = os.path.join(DATA_DIR, "ecommerce_customers.db")
 
 
 def load_segmented():
-    path = os.path.join(DATA_DIR, "customers_segmented.csv")
-    if not os.path.exists(path):
-        raise FileNotFoundError("Run rfm_segmentation.py first to produce customers_segmented.csv")
-    return pd.read_csv(path)
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        df = pd.read_sql("SELECT * FROM customers_segmented", conn)
+    except Exception as e:
+        raise RuntimeError(
+            "Run rfm_segmentation.py first to create the 'customers_segmented' table."
+        ) from e
+    finally:
+        conn.close()
+    return df
 
 
 def chi_square_segment_vs_churn(df):

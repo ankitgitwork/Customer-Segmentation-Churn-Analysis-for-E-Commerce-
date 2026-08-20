@@ -5,14 +5,14 @@ RFM-based customer segmentation combined with a recall-optimized churn predictio
 > **Note on data:** this project uses a synthetically generated customer dataset (`src/generate_data.py`) built to mimic realistic e-commerce customer behavior, since the original company data isn't public. Engagement features are deliberately correlated with recency/frequency (as they would be in real data), so the segmentation and statistical results below are genuine, reproducible outputs of the pipeline — not hardcoded.
 
 ## Tech Stack
-Python · Pandas · NumPy · Scikit-learn (Logistic Regression, Decision Tree) · SciPy (chi-square, ANOVA) · Matplotlib · exports for Power BI
+Python · Pandas · NumPy · SQL (SQLite — window functions for RFM quartiles, GROUP BY for segment summaries) · Scikit-learn (Logistic Regression, Decision Tree) · SciPy (chi-square, ANOVA) · Matplotlib · exports for Power BI
 
 ## What it does
 
-1. **Data generation** — simulates ~20K customers with RFM fields plus 19 engineered behavioral features (app sessions, email engagement, cart abandonment, return rate, support tickets, etc.).
-2. **RFM segmentation** (`src/rfm_segmentation.py`) — quartile-scores each customer on Recency, Frequency, and Monetary value, then rolls scores up into 4 business tiers: **High-Value, At-Risk, Dormant, New/Developing**.
-3. **Churn model** (`src/churn_model.py`) — trains a logistic regression and a decision tree on 19 engineered features. Because missing an at-risk customer is costlier than a false alarm, the decision threshold is tuned to prioritize **recall** over raw accuracy.
-4. **Statistical validation** (`src/statistical_tests.py`) — confirms segment differences are real, not noise: a chi-square test on segment-vs-churn association, and one-way ANOVA across 3 behavioral metrics (app sessions, email open rate, cart abandonment) by segment.
+1. **Data generation** — simulates ~20K customers with RFM fields plus 19 engineered behavioral features (app sessions, email engagement, cart abandonment, return rate, support tickets, etc.), loaded into a local SQLite DB (`ecommerce_customers.db`).
+2. **RFM segmentation** (`src/rfm_segmentation.py`) — quartile boundaries for Recency, Frequency, and Monetary value are computed directly in SQL using window functions (`NTILE(4) OVER (...)`), then rolled up in Pandas into 4 business tiers: **High-Value, At-Risk, Dormant, New/Developing**. The final segment counts are read back out with a SQL `GROUP BY` query, not `pandas.value_counts()`.
+3. **Churn model** (`src/churn_model.py`) — loads training data via a SQL query, then trains a logistic regression and a decision tree on 19 engineered features. Because missing an at-risk customer is costlier than a false alarm, the decision threshold is tuned to prioritize **recall** over raw accuracy.
+4. **Statistical validation** (`src/statistical_tests.py`) — reads the segmented table back from SQLite and confirms segment differences are real, not noise: a chi-square test on segment-vs-churn association, and one-way ANOVA across 3 behavioral metrics (app sessions, email open rate, cart abandonment) by segment.
 5. **Exports** — segment summary CSV written to `data/exports/`, ready to plug into Power BI.
 
 ## Key findings (from this run)

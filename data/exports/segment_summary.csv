@@ -1,5 +1,5 @@
-segment,count
-New/Developing,6363
-Dormant,4970
-At-Risk,4967
-High-Value,3700
+segment,customer_count,pct
+New/Developing,6217,31.1
+Dormant,5038,25.2
+At-Risk,4962,24.8
+High-Value,3783,18.9

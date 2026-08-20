@@ -20,15 +20,14 @@ def run():
     generate_data.main()
 
     print("\n" + "=" * 60)
-    print("STEP 2/4: RFM segmentation")
+    print("STEP 2/4: RFM segmentation (via SQL)")
     print("=" * 60)
     df = rfm_segmentation.load_customers()
     df = rfm_segmentation.segment(df)
-    counts, pct = rfm_segmentation.plot_segments(df)
-    df.to_csv(os.path.join(DATA_DIR, "customers_segmented.csv"), index=False)
-    counts.to_frame(name="count").to_csv(os.path.join(EXPORT_DIR, "segment_summary.csv"))
-    for seg in counts.index:
-        print(f"  {seg:<16} {counts[seg]:>6,}  ({pct[seg]}%)")
+    summary = rfm_segmentation.segment_summary_from_sql()
+    rfm_segmentation.plot_segments(summary)
+    summary.to_csv(os.path.join(EXPORT_DIR, "segment_summary.csv"), index=False)
+    print(summary.to_string(index=False))
 
     print("\n" + "=" * 60)
     print("STEP 3/4: Churn model")

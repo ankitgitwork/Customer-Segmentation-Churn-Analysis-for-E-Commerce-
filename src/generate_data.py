@@ -2,11 +2,13 @@
 Generates a synthetic e-commerce customer dataset (~20K customers) with RFM
 fields plus 15+ engineered behavioral features, and a churn label whose
 probability depends realistically on those features (used later to train a
-recall-optimized churn model).
+recall-optimized churn model). Also loads the data into a local SQLite DB
+so the segmentation and reporting steps can run real SQL queries.
 """
 
 import numpy as np
 import pandas as pd
+import sqlite3
 import os
 
 RNG = np.random.default_rng(11)
@@ -96,8 +98,14 @@ def generate_customers(n=N_CUSTOMERS):
 def main():
     df = generate_customers()
     df.to_csv(os.path.join(OUT_DIR, "customers.csv"), index=False)
+
+    db_path = os.path.join(OUT_DIR, "ecommerce_customers.db")
+    conn = sqlite3.connect(db_path)
+    df.to_sql("customers", conn, if_exists="replace", index=False)
+    conn.close()
+
     print(f"Generated {len(df):,} customers. Churn rate: {df['churned'].mean()*100:.1f}%")
-    print(f"Data written to: {OUT_DIR}")
+    print(f"Data written to: {OUT_DIR} (CSV + SQLite DB: ecommerce_customers.db)")
 
 
 if __name__ == "__main__":

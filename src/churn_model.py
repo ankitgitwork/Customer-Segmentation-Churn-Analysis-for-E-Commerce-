@@ -5,6 +5,7 @@ false alarm, the decision threshold is tuned to prioritize recall (~82% target).
 """
 
 import os
+import sqlite3
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -17,6 +18,7 @@ from sklearn.metrics import (recall_score, precision_score, confusion_matrix,
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 CHART_DIR = os.path.join(os.path.dirname(__file__), "..", "charts")
+DB_PATH = os.path.join(DATA_DIR, "ecommerce_customers.db")
 os.makedirs(CHART_DIR, exist_ok=True)
 
 FEATURES = [
@@ -30,7 +32,9 @@ FEATURES = [
 
 
 def load_data():
-    df = pd.read_csv(os.path.join(DATA_DIR, "customers.csv"))
+    conn = sqlite3.connect(DB_PATH)
+    df = pd.read_sql("SELECT * FROM customers", conn)
+    conn.close()
     return df
 
 
